@@ -1,4 +1,3 @@
-// 1. CONFIG UTAMA
 generator client {
   provider = "prisma-client-js"
 }
@@ -7,16 +6,14 @@ datasource db {
   provider = "postgresql"
 }
 
-// 2. ENUMS
 enum Role {
   SISWA
   ADMIN
 }
 
-// 3. MODEL SEKOLAH & KELAS (Database Utama Sekolah)
 model School {
   id        String   @id @default(cuid())
-  name      String   @unique // Unik biar tidak duplikat saat seeding
+  name      String   @unique
   address   String?
   logo      String?
   createdAt DateTime @default(now())
@@ -27,9 +24,8 @@ model School {
 
 model Class {
   id           String  @id @default(cuid())
-  name         String  // Contoh: "X TJKT 1"
-  academicYear String? // Contoh: "2025/2026"
-  teacher      String?
+  name         String
+  academicYear String?
   
   schoolId     String
   school       School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
@@ -37,7 +33,6 @@ model Class {
   students     User[]
 }
 
-// 4. MODEL USER (SISWA & ADMIN)
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -47,63 +42,49 @@ model User {
   password      String?
   role          Role      @default(SISWA)
 
-  // --- RELASI KE DATA SEKOLAH (Diisi Admin/Verifikasi) ---
+  // --- RELASI ID (Murni) ---
   schoolId String?
   school   School? @relation(fields: [schoolId], references: [id])
 
   classId String?
   class   Class?  @relation(fields: [classId], references: [id])
 
-  // --- DATA ONBOARDING (Diisi Siswa di Awal) ---
-  // Kita simpan sebagai String dulu karena user input manual/pilih dari list
-  onboardingSchool String? 
-  onboardingGrade  String? 
+  // --- DATA PROFIL SISWA ---
   birthDate        String? 
-  
-  // Array Native Postgres (Fitur Keren!)
   achievements     String[] 
   goals            String[]
 
-  // --- STATUS USER ---
+  // --- STATUS ---
   isVerified             Boolean @default(false)
   hasCompletedOnboarding Boolean @default(false)
   hasCompletedTest       Boolean @default(false)
 
-  // --- RINGKASAN PROFIL (Update otomatis setelah tes) ---
-  // Biar gampang ditampilkan di Dashboard tanpa query tabel Assessment
-  personality     String?  // Archetype (cth: "The Technical Thinker")
-  interest        String?  // Minat Utama (cth: "Technology")
-  iqScore         Int?     // Skor Logika
+  // --- RINGKASAN HASIL (Update setelah tes) ---
+  personality     String?
+  interest        String?
+  iqScore         Int?
 
-  // --- RELASI LAIN ---
   accounts    Account[]
   sessions    Session[]
-  assessments Assessment[] // History tes (bisa tes berkali-kali)
+  assessments Assessment[]
 }
 
-// 5. MODEL ASSESSMENT (Hasil Tes Detail)
 model Assessment {
   id            String   @id @default(cuid())
   createdAt     DateTime @default(now())
-  
   userId        String
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  // Jawaban Mentah (Disimpan jaga-jaga kalau mau dianalisis ulang)
   testData      Json     @db.JsonB 
-  
-  // Hasil Analisis AI/Algoritma
-  personality   String?  // Archetype
-  iqScore       Int?     // Skor Logika/Kognitif
-  
-  summary       String?  @db.Text // Deskripsi panjang
-  careerMatches String[] // Rekomendasi Karir (Array)
-  strengths     String[] // Kekuatan (Array)
-  weaknesses    String[] // Kelemahan (Array)
-  advice        String[] // Saran Pengembangan (Array)
+  personality   String?
+  iqScore       Int?
+  summary       String?  @db.Text
+  careerMatches String[]
+  strengths     String[]
+  weaknesses    String[]
+  advice        String[]
 }
 
-// 6. NEXTAUTH MODELS (Standar Wajib)
 model Account {
   id                String  @id @default(cuid())
   userId            String
