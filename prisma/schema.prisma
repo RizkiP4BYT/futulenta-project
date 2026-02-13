@@ -42,25 +42,21 @@ model User {
   password      String?
   role          Role      @default(SISWA)
 
-  // --- RELASI ID (Murni) ---
   schoolId String?
   school   School? @relation(fields: [schoolId], references: [id])
 
   classId String?
   class   Class?  @relation(fields: [classId], references: [id])
 
-  // --- DATA PROFIL SISWA ---
   birthDate        String? 
   achievements     String[] 
   goals            String[]
 
-  // --- STATUS ---
   isVerified             Boolean @default(false)
   hasCompletedOnboarding Boolean @default(false)
   hasCompletedTest       Boolean @default(false)
 
-  // --- RINGKASAN HASIL (Update setelah tes) ---
-  personality     String?
+  personality     String[]
   interest        String?
   iqScore         Int?
 
