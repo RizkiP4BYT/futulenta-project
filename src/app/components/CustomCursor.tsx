@@ -26,19 +26,24 @@ const CustomCursor = () => {
   return (
     <>
       <style>{`
-        body, button, a, input, select, textarea {
-          cursor: none !important;
+        /* Hanya sembunyikan kursor bawaan di Desktop (md ke atas) */
+        @media (min-width: 768px) {
+          body, button, a, input, select, textarea {
+            cursor: none !important;
+          }
         }
         html { scroll-behavior: smooth; }
       `}</style>
 
+      {/* Dot Tengah - Hidden di Mobile */}
       <motion.div
-        className="fixed top-0 left-0 w-3 h-3 bg-blue-600 rounded-full pointer-events-none z-[9999]"
+        className="fixed top-0 left-0 w-3 h-3 bg-blue-600 rounded-full pointer-events-none z-[9999] hidden md:block"
         style={{ x: mousePosition.x - 6, y: mousePosition.y - 6 }}
       />
 
+      {/* Ring Luar - Hidden di Mobile */}
       <motion.div
-        className="fixed top-0 left-0 border border-blue-400 rounded-full pointer-events-none z-[9998] mix-blend-difference"
+        className="fixed top-0 left-0 border border-blue-400 rounded-full pointer-events-none z-[9998] mix-blend-difference hidden md:block"
         animate={{
           x: mousePosition.x - (isHovering ? 24 : 12),
           y: mousePosition.y - (isHovering ? 24 : 12),
@@ -53,4 +58,4 @@ const CustomCursor = () => {
   );
 };
 
-export default CustomCursor
+export default CustomCursor;
