@@ -1,22 +1,19 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { 
-  ArrowRight, 
   BrainCircuit, 
   ChevronDown, 
   School, 
   User, 
   LogIn,
   Target, 
-  Sparkles,
   CheckCircle2,
   TrendingUp,
   GraduationCap,
   History,
   UserCheck,
-  Play,
   Mail,
   Phone,
   MapPin
@@ -100,7 +97,7 @@ const Navbar = () => {
                 exit={{ opacity: 0, y: 10, scale: 0.95 }}
                 className="absolute top-full right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden p-2"
               >
-                <Link href="/login" className="flex items-center gap-3 p-3 hover:bg-blue-50 rounded-xl transition-colors group">
+                <Link href="/student/login" className="flex items-center gap-3 p-3 hover:bg-blue-50 rounded-xl transition-colors group">
                   <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
                     <User size={20} />
                   </div>
@@ -161,7 +158,7 @@ const HeroSection = () => {
             transition={{ duration: 0.6, delay: 0.3 }}
             className="flex flex-col sm:flex-row gap-4"
           >
-            <Link href="/login" className="px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-full font-bold shadow-xl shadow-blue-500/30 hover:scale-105 transition-transform flex items-center justify-center gap-2 group">
+            <Link href="/school/register" className="px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-full font-bold shadow-xl shadow-blue-500/30 hover:scale-105 transition-transform flex items-center justify-center gap-2 group">
               <LogIn size={20} />
               Cek Potensimu Sekarang
             </Link>
@@ -335,7 +332,7 @@ const MechanismSection = () => {
               Ditenagai oleh <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">Google Gemini AI</span>
             </h2>
             <p className="text-slate-600 text-lg mb-8 leading-relaxed">
-              Futulenta tidak menggunakan rumus kaku. Kami menggunakan AI Generatif untuk memahami konteks jawaban esai dan studi kasusmu secara mendalam, layaknya psikolog profesional.
+              Futulenta tidak menggunakan rumus kaku. Kami menggunakan AI Generatif untuk memahami konteks jawaban esai dan karakter secara mendalam, layaknya psikolog profesional!
             </p>
             
             <div className="space-y-6">
@@ -367,7 +364,7 @@ const MechanismSection = () => {
                <div className="bg-white p-6 rounded-2xl shadow-lg border border-slate-100">
                  <Target size={32} className="text-cyan-500 mb-4" />
                  <h4 className="font-bold text-slate-800">3. Rekomendasi</h4>
-                 <p className="text-xs text-slate-500 mt-2">Saran jurusan & karier presisi.</p>
+                 <p className="text-xs text-slate-500 mt-2">Saran untuk perbaikan diri untuk berkarir.</p>
                </div>
              </div>
              <div className="space-y-6">
