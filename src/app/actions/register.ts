@@ -1,16 +1,8 @@
 'use server'
 
-import { PrismaClient } from "@prisma/client"
 import bcrypt from "bcryptjs"
 import { redirect } from "next/navigation"
-
-// --- FIX: SINGLETON PATTERN AGAR TIDAK ERROR "NON-EMPTY" ---
-const globalForPrisma = globalThis as unknown as { prisma: PrismaClient }
-const prisma = globalForPrisma.prisma || new PrismaClient({
-  // Kasih log biar Prisma v7 tidak menganggap constructor ini kosong (Fix Error Abang)
-  log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
-})
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma
+import { prisma } from "../lib/db"
 
 export async function registerStudent(formData: FormData) {
   const name = formData.get("name") as string

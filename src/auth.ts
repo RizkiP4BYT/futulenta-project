@@ -34,7 +34,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
     Google({
       clientId: process.env.AUTH_GOOGLE_ID,
       clientSecret: process.env.AUTH_GOOGLE_SECRET,
-      allowDangerousEmailAccountLinking: true, 
+      allowDangerousEmailAccountLinking: true,
     }),
     Credentials({
       // LOGIC LOGIN DISINI
@@ -43,7 +43,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
 
         if (parsedCredentials.success) {
           const { email, password } = parsedCredentials.data;
-          
+
           // 1. Cari User di DB
           const user = await prisma.user.findUnique({ where: { email } });
           if (!user || !user.password) return null; // User ga ada atau login pake Google sebelumnya
@@ -64,9 +64,9 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       if (user) {
         token.sub = user.id;
         // @ts-ignore
-        token.role = user.role; 
+        token.role = user.role;
         // @ts-ignore
-        token.hasCompletedOnboarding = user.hasCompletedOnboarding; 
+        token.hasCompletedOnboarding = user.hasCompletedOnboarding;
       }
       return token;
     },
@@ -76,9 +76,10 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         // @ts-ignore
         session.user.role = token.role;
         // @ts-ignore
-        session.user.hasCompletedOnboarding = token.hasCompletedOnboarding; 
+        session.user.hasCompletedOnboarding = token.hasCompletedOnboarding;
       }
       return session;
-    }
-  }
+    },
+  },
+  secret: process.env.AUTH_SECRET
 })

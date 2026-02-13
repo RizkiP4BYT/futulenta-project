@@ -2,15 +2,7 @@
 
 import { auth } from "@/auth";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { PrismaClient } from "@prisma/client"
-
-const globalForPrisma = globalThis as unknown as { prisma: PrismaClient }
-const prisma = globalForPrisma.prisma || new PrismaClient({
-  // Kasih log biar Prisma v7 tidak menganggap constructor ini kosong (Fix Error Abang)
-  log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
-})
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma
+import { prisma } from "../lib/db";
 
 export async function getOnboardingOptions() {
   try {
