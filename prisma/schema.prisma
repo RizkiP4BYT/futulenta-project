@@ -1,14 +1,140 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
+// 1. CONFIG UTAMA
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+// 2. ENUMS
+enum Role {
+  SISWA
+  ADMIN
+}
+
+// 3. MODEL SEKOLAH & KELAS (Database Utama Sekolah)
+model School {
+  id        String   @id @default(cuid())
+  name      String   @unique // Unik biar tidak duplikat saat seeding
+  address   String?
+  logo      String?
+  createdAt DateTime @default(now())
+
+  classes Class[]
+  users   User[]
+}
+
+model Class {
+  id           String  @id @default(cuid())
+  name         String  // Contoh: "X TJKT 1"
+  academicYear String? // Contoh: "2025/2026"
+  teacher      String?
+  
+  schoolId     String
+  school       School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  
+  students     User[]
+}
+
+// 4. MODEL USER (SISWA & ADMIN)
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          Role      @default(SISWA)
+
+  // --- RELASI KE DATA SEKOLAH (Diisi Admin/Verifikasi) ---
+  schoolId String?
+  school   School? @relation(fields: [schoolId], references: [id])
+
+  classId String?
+  class   Class?  @relation(fields: [classId], references: [id])
+
+  // --- DATA ONBOARDING (Diisi Siswa di Awal) ---
+  // Kita simpan sebagai String dulu karena user input manual/pilih dari list
+  onboardingSchool String? 
+  onboardingGrade  String? 
+  birthDate        String? 
+  
+  // Array Native Postgres (Fitur Keren!)
+  achievements     String[] 
+  goals            String[]
+
+  // --- STATUS USER ---
+  isVerified             Boolean @default(false)
+  hasCompletedOnboarding Boolean @default(false)
+  hasCompletedTest       Boolean @default(false)
+
+  // --- RINGKASAN PROFIL (Update otomatis setelah tes) ---
+  // Biar gampang ditampilkan di Dashboard tanpa query tabel Assessment
+  personality     String?  // Archetype (cth: "The Technical Thinker")
+  interest        String?  // Minat Utama (cth: "Technology")
+  iqScore         Int?     // Skor Logika
+
+  // --- RELASI LAIN ---
+  accounts    Account[]
+  sessions    Session[]
+  assessments Assessment[] // History tes (bisa tes berkali-kali)
+}
+
+// 5. MODEL ASSESSMENT (Hasil Tes Detail)
+model Assessment {
+  id            String   @id @default(cuid())
+  createdAt     DateTime @default(now())
+  
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Jawaban Mentah (Disimpan jaga-jaga kalau mau dianalisis ulang)
+  testData      Json     @db.JsonB 
+  
+  // Hasil Analisis AI/Algoritma
+  personality   String?  // Archetype
+  iqScore       Int?     // Skor Logika/Kognitif
+  
+  summary       String?  @db.Text // Deskripsi panjang
+  careerMatches String[] // Rekomendasi Karir (Array)
+  strengths     String[] // Kekuatan (Array)
+  weaknesses    String[] // Kelemahan (Array)
+  advice        String[] // Saran Pengembangan (Array)
+}
+
+// 6. NEXTAUTH MODELS (Standar Wajib)
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
 }
