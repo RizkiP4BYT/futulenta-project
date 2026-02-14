@@ -383,7 +383,7 @@ const MechanismSection = () => {
 
 // --- FOOTER ---
 const Footer = () => (
-  <footer className="bg-slate-900 text-white pt-20 pb-10 relative overflow-hidden">
+  <footer id="tentang" className="bg-slate-900 text-white pt-20 pb-10 relative overflow-hidden">
     {/* Footer Background Effect */}
     <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-slate-700 to-transparent"></div>
     <div className="absolute -top-20 -right-20 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl"></div>
