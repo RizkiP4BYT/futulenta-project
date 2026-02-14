@@ -1,6 +1,6 @@
 'use server'
 
-import { signIn } from "@/auth"
+import { signIn } from "@/app/lib/auth"
 import { AuthError } from "next-auth"
 
 // Login Khusus Siswa

@@ -115,7 +115,7 @@ const HybridChoiceInput = ({ value, onChange, options }: { value: string, onChan
                         autoFocus
                         value={otherText}
                         onChange={handleOtherType}
-                        placeholder="Misal: Suka bongkar radio bekas..."
+                        placeholder="Tulis jawabanmu disini"
                         className="w-full bg-white border border-blue-200 rounded-lg p-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder:text-slate-400"
                     />
                 )}
@@ -149,99 +149,102 @@ const EssayInput = ({ value, onChange }: { value: string, onChange: (val: string
 
 export default function AssessmentPage() {
     const [data, setData] = useState<any>(null); // Menyimpan soal dari Gemini
-  const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, any>>({});
-  const [loadingSoal, setLoadingSoal] = useState(true);
-  const [isAiProcessing, setIsAiProcessing] = useState(false);
+    const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
+    const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+    const [loadingSoal, setLoadingSoal] = useState(true);
+    const [isAiProcessing, setIsAiProcessing] = useState(false);
 
-  useEffect(() => {
-    async function fetchQuestions() {
-      try {
-        const res = await generateQuestion();
-        console.log(res)
-        // @ts-ignore
-        if (res.sections) {
-          setData(res);
-        } else {
-          alert("Gagal memuat soal, silahkan refresh.");
+    useEffect(() => {
+        async function fetchQuestions() {
+            try {
+                const res = await generateQuestion();
+                console.log(res)
+                // @ts-ignore
+                if (res.sections) {
+                    setData(res);
+                } else {
+                    alert("Gagal memuat soal, silahkan refresh.");
+                }
+            } catch (err) {
+                console.error(err);
+            } finally {
+                setLoadingSoal(false);
+            }
         }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoadingSoal(false);
-      }
-    }
-    fetchQuestions();
-  }, []);
+        fetchQuestions();
+    }, []);
 
-  if (loadingSoal) return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center">
-      <Loader2 className="animate-spin text-blue-600 mb-4" size={40} />
-      <p className="text-slate-500 font-medium animate-pulse">Gemini AI sedang merancang soal untukmu...</p>
-    </div>
-  );
+    if (loadingSoal) return (
+        <div className="min-h-screen bg-white flex flex-col items-center justify-center">
+            <p className="text-slate-500 font-medium animate-pulse">Membuat soal sesuai dengan profilmu. Mungkin membutuhkan waktu beberapa menit...</p>
+        </div>
+    );
 
-  const currentSection = data.sections[currentSectionIndex];
-  const currentQuestion = currentSection.questions[currentQuestionIndex];
-  const totalQuestionsInSection = currentSection.questions.length;
-  const totalSections = data.sections.length;
-  const globalProgress = ((currentSectionIndex) / totalSections) * 100 + ((currentQuestionIndex + 1) / totalQuestionsInSection) * (100 / totalSections);
+    const currentSection = data.sections[currentSectionIndex];
+    const currentQuestion = currentSection.questions[currentQuestionIndex];
+    const totalQuestionsInSection = currentSection.questions.length;
+    const totalSections = data.sections.length;
+    const globalProgress = ((currentSectionIndex) / totalSections) * 100 + ((currentQuestionIndex + 1) / totalQuestionsInSection) * (100 / totalSections);
 
-  const handleAnswer = (val: any) => {
-    setAnswers({ ...answers, [currentQuestion.id]: val });
-  };
+    const handleAnswer = (val: any) => {
+        setData((prevData: any) => {
+            const newData = JSON.parse(JSON.stringify(prevData));
+            newData.sections[currentSectionIndex].questions[currentQuestionIndex].answers = val;
+            return newData;
+        });
+    };
 
-  const handleNext = async () => {
-    if (currentQuestionIndex < totalQuestionsInSection - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1);
-    } else {
-      if (currentSectionIndex < totalSections - 1) {
-        // Transisi antar section
+    const handleNext = async () => {
+        if (currentQuestionIndex < totalQuestionsInSection - 1) {
+            setCurrentQuestionIndex(currentQuestionIndex + 1);
+        } else {
+            if (currentSectionIndex < totalSections - 1) {
+                // Transisi antar section
+                setIsAiProcessing(true);
+                setTimeout(() => {
+                    setCurrentSectionIndex(currentSectionIndex + 1);
+                    setCurrentQuestionIndex(0);
+                    setIsAiProcessing(false);
+                }, 2000);
+            } else {
+                // FINISH - SUBMIT KE DB
+                handleFinalSubmit();
+            }
+        }
+    };
+
+    const handlePrev = () => {
+        if (currentQuestionIndex > 0) {
+            setCurrentQuestionIndex(currentQuestionIndex - 1);
+        }
+    };
+
+    const handleFinalSubmit = async () => {
         setIsAiProcessing(true);
-        setTimeout(() => {
-          setCurrentSectionIndex(currentSectionIndex + 1);
-          setCurrentQuestionIndex(0);
-          setIsAiProcessing(false);
-        }, 2000); 
-      } else {
-        // FINISH - SUBMIT KE DB
-        handleFinalSubmit();
-      }
-    }
-  };
-
-  const handlePrev = () => {
-    if (currentQuestionIndex > 0) {
-      setCurrentQuestionIndex(currentQuestionIndex - 1);
-    } 
-  };
-
-  const handleFinalSubmit = async () => {
-    setIsAiProcessing(true);
-    try {
-      const result = await submitAssessment(answers);
-      if (result.success) {
-        window.location.href = '/student/dashboard';
-      } else {
-        alert(result.error);
-        setIsAiProcessing(false);
-      }
-    } catch (err) {
-      console.error(err);
-      setIsAiProcessing(false);
-    }
-  };
+        try {
+            const result = await submitAssessment(data);
+            if (result.success) {
+                window.location.href = '/student/dashboard';
+            } else {
+                alert(result.error);
+                setIsAiProcessing(false);
+            }
+        } catch (err) {
+            console.error(err);
+            setIsAiProcessing(false);
+        }
+    };
 
     const renderInput = () => {
+        const currentAnswer = currentQuestion.answers;
         switch (currentQuestion.type) {
             case 'scale_1_10':
-                return <ScaleInput value={answers[currentQuestion.id]} onChange={handleAnswer} labels={currentQuestion.labels} />;
+                return <ScaleInput value={currentAnswer} onChange={handleAnswer} labels={currentQuestion.labels} />;
             case 'hybrid_choice':
             case 'scenario':
-                return <HybridChoiceInput value={answers[currentQuestion.id]} onChange={handleAnswer} options={currentQuestion.options} />;
+                return <HybridChoiceInput value={currentAnswer} onChange={handleAnswer} options={currentQuestion.options} />;
             case 'essay':
-                return <EssayInput value={answers[currentQuestion.id]} onChange={handleAnswer} />;
+                return <EssayInput value={currentAnswer} onChange={handleAnswer} />;
             default:
                 return null;
         }
@@ -249,38 +252,40 @@ export default function AssessmentPage() {
 
     if (isAiProcessing) {
         return (
-            <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center text-white relative overflow-hidden">
-                <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-20"></div>
+            <div className="fixed inset-0 pointer-events-none z-0">
+
                 <motion.div
-                    animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-600/30 rounded-full blur-[100px]"
+                    animate={{
+                        x: [0, 50, 0],
+                        y: [0, 30, 0],
+                        scale: [1, 1.1, 1]
+                    }}
+                    transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+                    className="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-blue-300/30 rounded-full blur-[100px]"
                 />
-
-                <div className="relative z-10 text-center max-w-md px-6">
-                    <motion.div
-                        animate={{ rotate: 360 }}
-                        transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-                        className="w-20 h-20 mb-8 mx-auto bg-gradient-to-tr from-cyan-400 to-blue-600 rounded-full flex items-center justify-center shadow-[0_0_50px_rgba(37,99,235,0.6)]"
-                    >
-                        <BrainCircuit size={40} className="text-white" />
-                    </motion.div>
-
-                    <h2 className="text-3xl font-bold mb-4">Gemini AI Sedang Menganalisis...</h2>
-                    <p className="text-blue-200 text-lg leading-relaxed">
-                        "Menarik! Berdasarkan jawabanmu, kami sedang menyusun soal simulasi teknis yang sesuai dengan logikamu."
-                    </p>
-
-                    <div className="mt-8 flex justify-center gap-2">
-                        {[0, 1, 2].map(i => (
-                            <motion.div
-                                key={i}
-                                animate={{ y: [0, -10, 0] }}
-                                transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.2 }}
-                                className="w-3 h-3 bg-cyan-400 rounded-full"
-                            />
-                        ))}
-                    </div>
+                <motion.div
+                    animate={{
+                        x: [0, -30, 0],
+                        y: [0, 50, 0],
+                        scale: [1, 1.2, 1]
+                    }}
+                    transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+                    className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-cyan-300/30 rounded-full blur-[100px]"
+                />
+                <motion.div
+                    animate={{
+                        opacity: [0.2, 0.4, 0.2],
+                        scale: [1, 1.1, 1]
+                    }}
+                    transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+                    className="absolute top-[40%] left-[20%] w-[400px] h-[400px] bg-purple-300/20 rounded-full blur-[120px]"
+                />
+                <div className="min-h-screen bg-white flex flex-col items-center justify-center">
+                    <p className="text-slate-500 font-medium animate-pulse">Membuat soal sesuai dengan profilmu. Mungkin membutuhkan waktu beberapa menit...</p>
+                </div>
+                <div className="fixed bottom-6 w-full flex justify-center items-center gap-2 pointer-events-none opacity-60 z-20">
+                    <img src="/logo.svg" className="w-6 h-6" alt="Logo Futulenta" />
+                    <span className="text-slate-400 font-bold text-lg tracking-widest">FUTULENTA</span>
                 </div>
             </div>
         );
@@ -354,48 +359,16 @@ export default function AssessmentPage() {
                             </div>
 
                             <div className="bg-white/90 backdrop-blur-sm rounded-3xl p-8 md:p-10 shadow-2xl shadow-blue-500/10 border border-white relative">
-
-                                <h1 className="text-2xl md:text-3xl font-bold text-slate-800 mb-8 leading-snug">
-                                    {currentQuestion.text}
-                                </h1>
-
-                                <div className="mb-8">
-                                    {renderInput()}
-                                </div>
-
+                                <h1 className="text-2xl md:text-3xl font-bold text-slate-800 mb-8 leading-snug">{currentQuestion.text}</h1>
+                                <div className="mb-8">{renderInput()}</div>
                                 <div className="flex items-center justify-between pt-6 border-t border-slate-100">
-                                    <button
-                                        onClick={handlePrev}
-                                        disabled={currentQuestionIndex === 0 && currentSectionIndex === 0}
-                                        className="text-slate-400 hover:text-slate-600 font-medium text-sm flex items-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                                    >
+                                    <button onClick={handlePrev} disabled={currentQuestionIndex === 0 && currentSectionIndex === 0} className="text-slate-400 hover:text-slate-600 font-medium text-sm flex items-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
                                         <ArrowLeft size={18} /> Sebelumnya
                                     </button>
-
-                                    <button
-                                        onClick={handleNext}
-                                        disabled={!answers[currentQuestion.id] || isAiProcessing}
-                                        className={`px-8 py-3 rounded-full font-bold text-white flex items-center gap-2 transition-all ${answers[currentQuestion.id] ? 'bg-blue-600' : 'bg-slate-200'}`}
-                                    >
-                                        {currentSectionIndex === totalSections - 1 && currentQuestionIndex === totalQuestionsInSection - 1
-                                            ? "Selesai & Analisis"
-                                            : "Lanjut"}
-                                        <ArrowRight size={18} />
+                                    <button onClick={handleNext} disabled={!currentQuestion.answers} className={`px-8 py-3 rounded-full font-bold text-white flex items-center gap-2 transition-all transform active:scale-95 ${currentQuestion.answers ? 'bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-600/30' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}>
+                                        {currentSectionIndex === data.sections.length - 1 && currentQuestionIndex === totalQuestionsInSection - 1 ? 'Selesai' : 'Lanjut'} <ArrowRight size={18} />
                                     </button>
-
-                                    <AnimatePresence>
-                                        {isAiProcessing && (
-                                            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] bg-slate-900 flex items-center justify-center text-white">
-                                                <div className="text-center">
-                                                    <BrainCircuit size={60} className="mx-auto mb-6 text-cyan-400 animate-pulse" />
-                                                    <h2 className="text-2xl font-bold">Menganalisis Jawaban...</h2>
-                                                    <p className="text-slate-400 mt-2">Mungkin membutuhkan waktu 1-3 menit.</p>
-                                                </div>
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
                                 </div>
-
                             </div>
                         </motion.div>
                     </AnimatePresence>

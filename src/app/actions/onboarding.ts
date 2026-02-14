@@ -1,6 +1,6 @@
 'use server'
 
-import { auth } from "@/auth";
+import { auth } from "@/app/lib/auth";
 import { revalidatePath } from "next/cache";
 import { prisma } from "../lib/db";
 

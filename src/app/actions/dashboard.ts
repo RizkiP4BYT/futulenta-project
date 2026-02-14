@@ -1,6 +1,6 @@
 'use server'
 
-import { auth } from "@/auth"
+import { auth } from "@/app/lib/auth"
 import { prisma } from "@/app/lib/db"
 
 export async function getStudentDashboardData() {

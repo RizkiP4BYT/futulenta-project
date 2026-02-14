@@ -115,11 +115,10 @@ export default function DashboardPage() {
             ) : (
               <motion.div key="results" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
               
-              {/* Archetype Card */}
               <div className="bg-slate-900 rounded-[2rem] p-8 text-white relative overflow-hidden shadow-xl">
                 <div className="relative z-10">
                   <p className="text-cyan-400 text-xs font-bold uppercase tracking-widest mb-4">Archetype Anda</p>
-                  <h2 className="text-3xl font-extrabold mb-4 italic">"{latestAssessment.personality}"</h2>
+                  <h2 className="text-3xl font-extrabold mb-4 italic">"{latestAssessment.personality.join(", ")}"</h2>
                   <p className="text-slate-300 leading-relaxed">{latestAssessment.summary}</p>
                 </div>
               </div>

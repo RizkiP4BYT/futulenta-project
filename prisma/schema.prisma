@@ -72,7 +72,7 @@ model Assessment {
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   testData      Json     @db.JsonB 
-  personality   String?
+  personality   String[]
   iqScore       Int?
   summary       String?  @db.Text
   careerMatches String[]
