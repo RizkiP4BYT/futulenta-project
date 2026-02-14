@@ -421,8 +421,8 @@ const Footer = () => (
               </a>
             </li>
             <li>
-              <a href="https://wa.me/6281273291234" className="group flex items-center md:justify-end gap-4 hover:text-white transition-colors">
-                <span className="order-2 md:order-1 font-medium">+62 812-6275-5313 (Furina Assistant)</span>
+              <a href="https://wa.me/6281262755314" className="group flex items-center md:justify-end gap-4 hover:text-white transition-colors">
+                <span className="order-2 md:order-1 font-medium">+62 812-6275-5314 (Furina Assistant)</span>
                 <div className="w-10 h-10 rounded-xl bg-slate-800 group-hover:bg-green-600 flex items-center justify-center text-green-400 group-hover:text-white transition-all order-1 md:order-2 shrink-0 border border-slate-700">
                   <Phone size={18} />
                 </div>
