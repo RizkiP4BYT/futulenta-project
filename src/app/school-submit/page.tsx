@@ -100,7 +100,7 @@ export default function SchoolSubmitPage() {
           <Link href="/" className="flex items-center gap-3 group">
             <div className="w-10 h-10 bg-white/80 backdrop-blur-md rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/10 border border-white group-hover:scale-105 transition-transform">
                {/* Ganti dengan <img src="/logo.svg" /> jika ada */}
-               <Zap className="text-blue-600 fill-current" size={20} />
+               <img src={"/logo.svg"} />
             </div>
             <span className="text-xl font-bold text-slate-800">Futulenta</span>
           </Link>
@@ -132,7 +132,7 @@ export default function SchoolSubmitPage() {
             </h1>
 
             <p className="text-lg text-slate-600 leading-relaxed">
-              Daftarkan sekolah Anda untuk mendapatkan akses dasbor monitoring siswa, analisis bakat berbasis AI, dan rekomendasi kurikulum yang personal.
+              Daftarkan sekolah Anda untuk mendapatkan akses dasbor monitoring siswa, analisis bakat berbasis AI.
             </p>
 
             <div className="space-y-4 pt-4">
